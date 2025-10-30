@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Установить приложение</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .app-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 25px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .app-info {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px 0;
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(102,126,234,0.4);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .install-prompt {
+            display: none;
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-icon">
+            📱
+        </div>
+        
+        <h1>Фото Приложение</h1>
+        <p class="app-info">Установите приложение для работы с фотографиями</p>
+
+        <button class="download-btn" id="downloadBtn">
+            📥 Установить приложение
+        </button>
+
+        <div class="loading" id="loading">
+            <div>⏳ Подготовка установки...</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="progressText">Пожалуйста, подождите</div>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            ✅ Установка началась! Проверьте уведомления вашего устройства.
+        </div>
+
+        <div class="install-prompt" id="installPrompt">
+            📱 <strong>Нажмите "Установить"</strong> в открывшемся окне установщика Android
+        </div>
+
+        <div class="warning">
+            ⚠️ <strong>Внимание:</strong> Если установка не началась автоматически, 
+            разрешите установку из неизвестных источников в настройках безопасности.
+        </div>
+    </div>
+
+    <script>
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loading = document.getElementById('loading');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const successMessage = document.getElementById('successMessage');
+        const installPrompt = document.getElementById('installPrompt');
+
+        downloadBtn.addEventListener('click', function() {
+            // Блокируем кнопку от повторных нажатий
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = '⏳ Подготовка...';
+            
+            // Показываем индикатор загрузки
+            loading.style.display = 'block';
+            
+            // Запускаем процесс установки
+            startInstallationProcess();
+        });
+
+        function startInstallationProcess() {
+            let progress = 0;
+            
+            // Этап 1: Симуляция подготовки
+            progressText.textContent = 'Подготовка файла...';
+            const preparationInterval = setInterval(() => {
+                progress += 2;
+                progressFill.style.width = progress + '%';
+                
+                if (progress >= 30) {
+                    clearInterval(preparationInterval);
+                    startDownloadPhase();
+                }
+            }, 50);
+        }
+
+        function startDownloadPhase() {
+            progressText.textContent = 'Скачивание APK...';
+            
+            // Создаем скрытый iframe для скачивания
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = 'app.apk';
+            document.body.appendChild(iframe);
+            
+            // Продолжаем прогресс
+            let progress = 30;
+            const downloadInterval = setInterval(() => {
+                progress += 3;
+                progressFill.style.width = progress + '%';
+                
+                if (progress >= 80) {
+                    clearInterval(downloadInterval);
+                    startInstallationPhase();
+                }
+            }, 100);
+        }
+
+        function startInstallationPhase() {
+            progressText.textContent = 'Запуск установщика...';
+            
+            // Пытаемся запустить установку через различные методы
+            setTimeout(() => {
+                // Метод 1: Прямой запуск APK (работает на Android)
+                if (isAndroid()) {
+                    triggerAndroidInstall();
+                } else {
+                    // Метод 2: Для других устройств - обычное скачивание
+                    triggerDirectDownload();
+                }
+                
+                // Завершаем прогресс
+                let progress = 80;
+                const finishInterval = setInterval(() => {
+                    progress += 5;
+                    progressFill.style.width = progress + '%';
+                    
+                    if (progress >= 100) {
+                        clearInterval(finishInterval);
+                        showSuccess();
+                    }
+                }, 50);
+            }, 1000);
+        }
+
+        function triggerAndroidInstall() {
+            // Метод для Android - пытаемся сразу запустить установку
+            try {
+                // Создаем blob ссылку
+                fetch('app.apk')
+                    .then(response => response.blob())
+                    .then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        
+                        // Пытаемся открыть в новой вкладке (может запустить установку)
+                        const newTab = window.open(url, '_blank');
+                        
+                        // Если не получилось, используем скрытую ссылку
+                        if (!newTab) {
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = 'ФОТО.apk';
+                            link.style.display = 'none';
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                        }
+                        
+                        // Показываем подсказку
+                        installPrompt.style.display = 'block';
+                    })
+                    .catch(error => {
+                        console.error('Ошибка:', error);
+                        triggerDirectDownload();
+                    });
+            } catch (error) {
+                console.error('Ошибка установки:', error);
+                triggerDirectDownload();
+            }
+        }
+
+        function triggerDirectDownload() {
+            // Резервный метод - обычное скачивание
+            const link = document.createElement('a');
+            link.href = 'app.apk';
+            link.download = 'ФОТО.apk';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showSuccess() {
+            loading.style.display = 'none';
+            successMessage.style.display = 'block';
+            
+            // Через 5 секунд возвращаем кнопку
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+                downloadBtn.disabled = false;
+                downloadBtn.textContent = '📥 Установить приложение';
+                progressFill.style.width = '0%';
+            }, 5000);
+        }
+
+        function isAndroid() {
+            return /Android/i.test(navigator.userAgent);
+        }
+
+        // Проверяем устройство при загрузке
+        window.addEventListener('load', function() {
+            if (!isAndroid()) {
+                document.querySelector('.warning').innerHTML += 
+                    '<br><br>📱 <em>Обнаружено не-Android устройство. Будет выполнено скачивание файла.</em>';
+            }
+        });
+
+        // Статистика
+        function recordDownload() {
+            console.log('📊 Установка начата:', new Date().toLocaleString());
+            // Ваш код статистики...
+        }
+
+        // Записываем статистику при нажатии
+        downloadBtn.addEventListener('click', recordDownload);
+    </script>
+</body>
+</html>
